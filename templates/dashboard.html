@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Playtron — Dashboard</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #080a0c;
+      --surface:   #0f1318;
+      --surface2:  #161b22;
+      --surface3:  #1c222c;
+      --border:    rgba(255,255,255,0.055);
+      --border2:   rgba(255,255,255,0.1);
+      --text:      #d8dfe8;
+      --muted:     #4e5a6b;
+      --muted2:    #7a8899;
+      --accent:    #00c9a7;
+      --accent2:   rgba(0,201,167,0.08);
+      --danger:    #ff4d6d;
+      --danger2:   rgba(255,77,109,0.1);
+      --warn:      #ffaa2b;
+      --warn2:     rgba(255,170,43,0.1);
+      --blue:      #3b9eff;
+      --font-h:    'Syne', sans-serif;
+      --font-b:    'DM Sans', sans-serif;
+      --font-m:    'DM Mono', monospace;
+    }
+
+    html, body { min-height: 100vh; }
+
+    body {
+      font-family: var(--font-b);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(8,10,12,0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      height: 56px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem;
+    }
+
+    .logo {
+      font-family: var(--font-h);
+      font-size: 17px; font-weight: 700;
+      color: var(--text);
+      display: flex; align-items: center; gap: 9px;
+      text-decoration: none;
+    }
+
+    .logo-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 6px var(--accent);
+      animation: glow 2s ease-in-out infinite;
+    }
+
+    @keyframes glow {
+      0%,100% { opacity: 1; } 50% { opacity: 0.55; }
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+
+    .nav-links a {
+      color: var(--muted2);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 0.2px;
+      transition: color 0.18s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a.active {
+      color: var(--accent);
+      border-bottom: 1px solid var(--accent);
+      padding-bottom: 1px;
+    }
+
+    .nav-chat-btn {
+      background: var(--accent);
+      color: #041c15 !important;
+      font-weight: 600 !important;
+      border-radius: 7px;
+      padding: 5px 14px !important;
+      font-size: 12px !important;
+      letter-spacing: 0.3px;
+      transition: opacity 0.15s !important;
+    }
+    .nav-chat-btn:hover { opacity: 0.85; }
+
+    .page {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 2rem 1.75rem 3rem;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 1.75rem;
+    }
+
+    .page-head h1 {
+      font-family: var(--font-h);
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .page-head p {
+      color: var(--muted2);
+      font-size: 13px;
+      margin-top: 3px;
+    }
+
+    .new-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--accent);
+      color: #041c15;
+      border: none; border-radius: 8px;
+      padding: 9px 18px;
+      font-family: var(--font-h);
+      font-size: 13px; font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      letter-spacing: 0.2px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .new-btn:hover { opacity: 0.88; }
+    .new-btn:active { transform: scale(0.98); }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 860px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .stat-grid { grid-template-columns: 1fr; } }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .stat-card:hover { border-color: var(--border2); }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .stat-card.c-accent::before { background: var(--accent); }
+    .stat-card.c-danger::before { background: var(--danger); }
+    .stat-card.c-warn::before   { background: var(--warn); }
+    .stat-card.c-blue::before   { background: var(--blue); }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-family: var(--font-m);
+    }
+
+    .stat-value {
+      font-family: var(--font-h);
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .stat-value.c-accent { color: var(--accent); }
+    .stat-value.c-danger { color: var(--danger); }
+    .stat-value.c-warn   { color: var(--warn); }
+    .stat-value.c-blue   { color: var(--blue); }
+
+    .stat-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--font-m);
+    }
+
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 820px) { .charts-row { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-family: var(--font-m);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .card-title-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+    }
+
+    .card-body { padding: 18px; }
+
+    .injury-breakdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 600px) { .injury-breakdown { grid-template-columns: repeat(2, 1fr); } }
+
+    .inj-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      transition: border-color 0.15s;
+    }
+    .inj-card:hover { border-color: var(--border2); }
+
+    .inj-name {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted2);
+      margin-bottom: 4px;
+    }
+    .inj-count {
+      font-family: var(--font-h);
+      font-size: 22px; font-weight: 700;
+      color: var(--text);
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      font-family: var(--font-m);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+    tbody td { padding: 11px 14px; }
+
+    .td-mono { font-family: var(--font-m); font-size: 12px; }
+    .td-ts { color: var(--muted2); font-size: 11px; font-family: var(--font-m); }
+
+    .risk-bar-cell { display: flex; align-items: center; gap: 8px; }
+    .risk-mini-bar {
+      width: 60px; height: 4px;
+      background: var(--surface3);
+      border-radius: 2px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .risk-mini-fill { height: 100%; border-radius: 2px; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-m);
+      letter-spacing: 0.3px;
+    }
+    .badge.high {
+      background: var(--danger2);
+      color: #ff8fa3;
+      border: 1px solid rgba(255,77,109,0.2);
+    }
+    .badge.low {
+      background: var(--accent2);
+      color: #00c9a7;
+      border: 1px solid rgba(0,201,167,0.2);
+    }
+
+    .inj-pill { font-size: 11px; color: var(--muted2); font-family: var(--font-m); }
+
+    .empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted2);
+    }
+    .empty a { color: var(--accent); text-decoration: none; }
+
+    .row-num {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      background: var(--surface2);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--font-m);
+    }
+
+    .chat-cta {
+      background: rgba(0,201,167,0.05);
+      border: 1px solid rgba(0,201,167,0.18);
+      border-radius: 12px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      text-decoration: none;
+      transition: border-color 0.2s;
+    }
+    .chat-cta:hover { border-color: rgba(0,201,167,0.35); }
+
+    .cta-left { display: flex; flex-direction: column; gap: 4px; }
+    .cta-title {
+      font-family: var(--font-h);
+      font-size: 15px; font-weight: 700;
+      color: var(--text);
+    }
+    .cta-sub { font-size: 12px; color: var(--muted2); }
+    .cta-arrow { font-size: 22px; color: var(--accent); }
+
+    @media (max-width: 600px) {
+      .page-head { flex-direction: column; align-items: flex-start; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="logo">
+    <div class="logo-dot"></div>
+    Playtron
+  </a>
+  <div class="nav-links">
+    <a href="/">Predict</a>
+    <a href="/dashboard" class="active">Dashboard</a>
+    <a href="/chat" class="nav-chat-btn">AI Assistant</a>
+  </div>
+</nav>
+
+<div class="page">
+
+  <div class="page-head">
+    <div>
+      <h1>Prediction Dashboard</h1>
+      <p>Overview of all athlete assessments and risk trends</p>
+    </div>
+    <a href="/" class="new-btn">+ New Assessment</a>
+  </div>
+
+  <a href="/chat" class="chat-cta">
+    <div class="cta-left">
+      <span class="cta-title">AI Recovery Assistant</span>
+      <span class="cta-sub">Personalized diet plans, supplement advice, and injury-specific recovery protocols</span>
+    </div>
+    <span class="cta-arrow">→</span>
+  </a>
+
+  <div class="stat-grid">
+    <div class="stat-card c-accent">
+      <div class="stat-label">Total assessments</div>
+      <div class="stat-value c-accent">{{ total }}</div>
+      <div class="stat-sub">all time</div>
+    </div>
+    <div class="stat-card c-danger">
+      <div class="stat-label">High risk cases</div>
+      <div class="stat-value c-danger">{{ high_risk_count }}</div>
+      <div class="stat-sub">{{ ((high_risk_count / total * 100) | round(1)) if total else 0 }}% of total</div>
+    </div>
+    <div class="stat-card {{ 'c-danger' if avg_risk_pct > 50 else 'c-accent' }}">
+      <div class="stat-label">Avg risk score</div>
+      <div class="stat-value {{ 'c-danger' if avg_risk_pct > 50 else 'c-accent' }}">{{ avg_risk_pct }}%</div>
+      <div class="stat-sub">across all predictions</div>
+    </div>
+    <div class="stat-card c-blue">
+      <div class="stat-label">Safe athletes</div>
+      <div class="stat-value c-blue">{{ total - high_risk_count }}</div>
+      <div class="stat-sub">{{ (((total - high_risk_count) / total * 100) | round(1)) if total else 0 }}% low risk</div>
+    </div>
+  </div>
+
+  <div class="injury-breakdown">
+    <div class="inj-card">
+      <div class="inj-name">Lower Body</div>
+      <div class="inj-count" id="cnt-lower">—</div>
+    </div>
+    <div class="inj-card">
+      <div class="inj-name">Upper Body</div>
+      <div class="inj-count" id="cnt-upper">—</div>
+    </div>
+    <div class="inj-card">
+      <div class="inj-name">Spine &amp; Core</div>
+      <div class="inj-count" id="cnt-spine">—</div>
+    </div>
+    <div class="inj-card">
+      <div class="inj-name">No Injury</div>
+      <div class="inj-count" id="cnt-none">—</div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <div class="card-title-dot" style="background:var(--accent)"></div>
+          Risk score trend — last 20 predictions
+        </div>
+      </div>
+      <div class="card-body">
+        <canvas id="lineChart" height="110"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <div class="card-title-dot" style="background:var(--danger)"></div>
+          Top risk drivers
+        </div>
+      </div>
+      <div class="card-body">
+        <canvas id="barChart" height="190"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">
+        <div class="card-title-dot" style="background:var(--blue)"></div>
+        Recent assessments
+      </div>
+    </div>
+
+    {% if rows %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Timestamp</th>
+            <th>Age</th>
+            <th>Risk score</th>
+            <th>Outcome</th>
+            <th>Injury type</th>
+            <th>Top factor</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td><span class="row-num">{{ row[0] }}</span></td>
+            <td class="td-ts">{{ row[1][:19].replace('T', ' ') }}</td>
+            <td class="td-mono">{{ row[2] }}</td>
+            <td>
+              <div class="risk-bar-cell">
+                <span class="td-mono" style="color:{{ '#ff4d6d' if row[10] > 50 else '#00c9a7' }};min-width:38px">{{ row[10] }}%</span>
+                <div class="risk-mini-bar">
+                  <div class="risk-mini-fill" style="width:{{ row[10] }}%;background:{{ '#ff4d6d' if row[10] > 50 else '#00c9a7' }}"></div>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge {{ 'high' if row[11] == 1 else 'low' }}">{{ 'High Risk' if row[11] == 1 else 'Low Risk' }}</span></td>
+            <td class="inj-pill">{{ row[13] if row[13] else '—' }}</td>
+            <td class="td-ts">{{ row[12] or '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty">
+      No predictions yet. <a href="/">Make your first assessment →</a>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<script>
+const chartLabels = {{ chart_labels | safe }};
+const chartValues = {{ chart_values | safe }};
+const topFactors  = {{ top_factors | safe }};
+const rows        = {{ rows | tojson }};
+
+const injCounts = { lower: 0, upper: 0, spine: 0, none: 0 };
+rows.forEach(r => {
+  const t = (r[13] || '').toLowerCase();
+  if (t.includes('lower'))       injCounts.lower++;
+  else if (t.includes('upper'))  injCounts.upper++;
+  else if (t.includes('spine'))  injCounts.spine++;
+  else if (t.includes('no inj')) injCounts.none++;
+});
+document.getElementById('cnt-lower').textContent = injCounts.lower;
+document.getElementById('cnt-upper').textContent = injCounts.upper;
+document.getElementById('cnt-spine').textContent = injCounts.spine;
+document.getElementById('cnt-none').textContent  = injCounts.none;
+
+const gridColor = 'rgba(255,255,255,0.045)';
+const tickColor = '#4e5a6b';
+
+new Chart(document.getElementById('lineChart').getContext('2d'), {
+  type: 'line',
+  data: {
+    labels: chartLabels,
+    datasets: [{
+      label: 'Risk %',
+      data: chartValues,
+      borderColor: '#00c9a7',
+      backgroundColor: 'rgba(0,201,167,0.07)',
+      borderWidth: 2,
+      pointBackgroundColor: chartValues.map(v => v > 50 ? '#ff4d6d' : '#00c9a7'),
+      pointBorderColor: 'transparent',
+      pointRadius: 5,
+      pointHoverRadius: 7,
+      tension: 0.4,
+      fill: true,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#161b22',
+        borderColor: 'rgba(255,255,255,0.1)',
+        borderWidth: 1,
+        titleColor: '#7a8899',
+        bodyColor: '#d8dfe8',
+        padding: 10,
+        callbacks: { label: ctx => ` Risk: ${ctx.parsed.y}%` }
+      }
+    },
+    scales: {
+      x: { ticks: { color: tickColor, font: { size: 10, family: 'DM Mono' } }, grid: { color: gridColor } },
+      y: {
+        min: 0, max: 100,
+        ticks: { color: tickColor, font: { size: 10, family: 'DM Mono' }, callback: v => v + '%' },
+        grid: { color: gridColor }
+      }
+    }
+  }
+});
+
+new Chart(document.getElementById('barChart').getContext('2d'), {
+  type: 'bar',
+  data: {
+    labels: topFactors.map(f => f[0]),
+    datasets: [{
+      label: 'Times as top factor',
+      data: topFactors.map(f => f[1]),
+      backgroundColor: ['rgba(0,201,167,0.7)','rgba(255,77,109,0.7)','rgba(255,170,43,0.7)','rgba(59,158,255,0.7)','rgba(160,110,255,0.7)'],
+      borderColor: ['#00c9a7','#ff4d6d','#ffaa2b','#3b9eff','#a06eff'],
+      borderWidth: 1,
+      borderRadius: 5,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#161b22',
+        borderColor: 'rgba(255,255,255,0.1)',
+        borderWidth: 1,
+        titleColor: '#7a8899',
+        bodyColor: '#d8dfe8',
+        padding: 10,
+      }
+    },
+    scales: {
+      x: { ticks: { color: tickColor, font: { size: 10, family: 'DM Mono' } }, grid: { color: gridColor } },
+      y: { ticks: { color: tickColor, font: { size: 10, family: 'DM Mono' }, maxRotation: 0 }, grid: { display: false } }
+    }
+  }
+});
+</script>
+</body>
+</html>

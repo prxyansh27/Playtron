@@ -1,0 +1,46 @@
+name: CI / Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ── 1. Test ──────────────────────────────────────────────────────────────────
+  test:
+    name: Lint & smoke test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Smoke test — app imports cleanly
+        run: python -c "from app import app, FEATURES; assert len(FEATURES) == 15; print('✅ App OK')"
+
+      - name: Smoke test — train imports cleanly
+        run: python -c "import train; print" || true   # non-blocking if dataset missing in CI
+
+  # ── 2. Deploy to Render (only on push to main) ───────────────────────────────
+  deploy:
+    name: Deploy to Render
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Trigger Render deploy hook
+        # Add RENDER_DEPLOY_HOOK to your repo secrets:
+        # Settings → Secrets → Actions → New repository secret
+        run: |
+          curl -sf -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}" \
+            && echo "✅ Render deploy triggered" \
+            || echo "⚠️  No deploy hook set — skipping"

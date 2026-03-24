@@ -1,0 +1,22 @@
+{
+  "Injury_History": 0.1877,
+  "Training_Intensity": 0.0957,
+  "Sleep_Hours": 0.0715,
+  "Muscle_Asymmetry": 0.049,
+  "Risk_Index": 0.0196,
+  "Weight_kg": 0.0091,
+  "Training_Load": 0.0087,
+  "Sleep_Stress_Ratio": 0.0081,
+  "Flexibility_Score": 0.0075,
+  "Height_cm": 0.0072,
+  "Age": 0.0063,
+  "Stress_Level": 0.0063,
+  "Warmup_Time": 0.0063,
+  "BMI": 0.0055,
+  "Recovery_Ratio": 0.0052,
+  "Training_Duration": 0.0049,
+  "Recovery_Time": 0.0038,
+  "Training_Frequency": 0.0034,
+  "BMI_Category": 0.0019,
+  "Gender": 0.0012
+}

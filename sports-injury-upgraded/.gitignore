@@ -1,10 +1,7 @@
+venv/
 __pycache__/
 *.pyc
-*.pyo
-.env
-predictions.db
 *.pkl
-model_results.json
-shap_importance.json
-.DS_Store
-venv/
+*.db
+*.json
+.env
